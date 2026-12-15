@@ -1,0 +1,71 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.myk45.ashwa'
+    compileSdk 34
+    ndkVersion '26.3.11579264'
+
+    defaultConfig {
+        applicationId 'com.myk45.ashwa'
+        minSdk 24          // Android 7.0: OpenGL ES 3.0 everywhere
+        targetSdk 34
+        versionCode 4
+        versionName '0.2'
+        externalNativeBuild {
+            cmake {
+                arguments '-DANDROID_STL=c++_shared', '-DCMAKE_BUILD_TYPE=Release'
+                // Reuse a local SDL2 source tree if provided: -PsdlSource=/path/to/SDL2-2.30.9
+                if (project.hasProperty('sdlSource')) {
+                    arguments "-DFETCHCONTENT_SOURCE_DIR_SDL2=${project.property('sdlSource')}"
+                }
+            }
+        }
+        ndk {
+            abiFilters 'arm64-v8a', 'x86_64'
+        }
+    }
+
+    signingConfigs {
+        // A local, self-generated key so the release APK installs directly. CI / stores
+        // should override this with a real key.
+        release {
+            storeFile file(System.getenv('ASHWA_KEYSTORE') ?: "${rootDir}/ashwa-release.keystore")
+            storePassword System.getenv('ASHWA_KEYSTORE_PASSWORD') ?: 'ashwa-release'
+            keyAlias 'ashwa'
+            keyPassword System.getenv('ASHWA_KEYSTORE_PASSWORD') ?: 'ashwa-release'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+        debug {
+            externalNativeBuild { cmake { arguments '-DCMAKE_BUILD_TYPE=Release' } }  // native code always optimised
+        }
+    }
+
+    externalNativeBuild {
+        cmake {
+            path 'jni/CMakeLists.txt'
+            version '3.22.1'
+        }
+    }
+
+    sourceSets {
+        main {
+            assets.srcDirs = ['../../assets']
+        }
+    }
+    androidResources {
+        // The Blender sources are not runtime assets.
+        ignoreAssetsPattern '!blender:!.*:!*~'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}

@@ -1,0 +1,15 @@
+build*/
+.cache/
+compile_commands.json
+*.blend1
+screenshots/
+
+# Android
+android/.gradle/
+android/app/build/
+android/app/.cxx/
+android/build/
+android/local.properties
+android/*.keystore
+__pycache__/
+*.pyc
